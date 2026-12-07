@@ -230,7 +230,7 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
         }
 
         bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
-        
+
         memcpy(bucket->key, key, table->key_size);
         memcpy(bucket->value, value, table->value_size);
         bucket->hash = hash;
@@ -248,7 +248,21 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
 }
 
 static DataStructureError HashTable_remove(HashTable* table, const void* key) {
-    
+    if (table == NULL || key == NULL) {
+        return DS_ERROR_INVALID_ARG;
+    }
+
+    uint64_t hash = table->hash(key);
+    Bucket* bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+
+    if (bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE) {
+        return DS_ERROR_KEY_DNE;
+    }
+
+    bucket->state = BUCKET_TOMBSTONE;
+    --table->size;
+
+    return DS_OKAY;
 }
 
 #endif
