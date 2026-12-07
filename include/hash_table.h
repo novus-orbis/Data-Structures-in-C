@@ -205,13 +205,8 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
         return DS_ERROR_INVALID_ARG;
     }
 
-    if (4 * table->size >= 3 * table->capacity) {
-        if (table->capacity > SIZE_MAX / 2) {
-            return DS_ERROR_INVALID_ARG;
-        }
-
-        size_t new_capacity = table->capacity == 0 ? 16 : 2 * table->capacity;
-        DataStructureError error = HashTable_rehash(table, new_capacity);
+    if (table->capacity == 0) {
+        DataStructureError error = HashTable_rehash(table, 16);
         if (error != DS_OKAY) {
             return error;
         }
@@ -222,6 +217,20 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
     bool is_new_key = bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE;
 
     if (is_new_key) {
+        if (table->capacity - table->size <= table->capacity / 4) {
+            if (table->capacity > SIZE_MAX / 2) {
+                return DS_ERROR_INVALID_ARG;
+            }
+
+            size_t new_capacity = table->capacity == 0 ? 16 : 2 * table->capacity;
+            DataStructureError error = HashTable_rehash(table, new_capacity);
+            if (error != DS_OKAY) {
+                return error;
+            }
+        }
+
+        bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+        
         memcpy(bucket->key, key, table->key_size);
         memcpy(bucket->value, value, table->value_size);
         bucket->hash = hash;
