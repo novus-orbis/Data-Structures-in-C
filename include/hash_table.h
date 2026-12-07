@@ -52,7 +52,7 @@ static DataStructureError Bucket_free(Bucket* bucket) {
     bucket->key = NULL;
     bucket->value = NULL;
     bucket->hash = 0;
-    bucket->state = 0;
+    bucket->state = BUCKET_EMPTY;
 
     return DS_OKAY;
 }
@@ -106,7 +106,7 @@ static DataStructureError HashTable_free(HashTable* table) {
     return DS_OKAY;
 }
 
-static Bucket* find_bucket(Bucket* buckets, size_t capacity, const void* key, uint64_t hash, Equals equals) {
+static Bucket* HashTable_find_bucket(Bucket* buckets, size_t capacity, const void* key, uint64_t hash, Equals equals) {
     size_t i = hash % capacity;
     Bucket* tombstone = NULL;
 
@@ -163,7 +163,7 @@ static DataStructureError HashTable_rehash(HashTable* table, size_t capacity) {
             continue;
         }
 
-        Bucket* destination = find_bucket(buckets, capacity, bucket->key,
+        Bucket* destination = HashTable_find_bucket(buckets, capacity, bucket->key,
                                           bucket->hash, table->equals);
 
         memcpy(destination->key, bucket->key, table->key_size);
@@ -191,7 +191,7 @@ static DataStructureError HashTable_get(const HashTable* table, const void* key,
     }
 
     uint64_t hash = table->hash(key);
-    Bucket* bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+    Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
 
     if (bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE) {
         return DS_ERROR_KEY_DNE;
@@ -215,7 +215,7 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
     }
 
     uint64_t hash = table->hash(key);
-    Bucket* bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+    Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
     bool is_new_key = bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE;
 
     if (is_new_key) {
@@ -229,7 +229,7 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
                 return error;
             }
 
-            bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+            bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
         }
 
         memcpy(bucket->key, key, table->key_size);
@@ -254,7 +254,7 @@ static DataStructureError HashTable_remove(HashTable* table, const void* key) {
     }
 
     uint64_t hash = table->hash(key);
-    Bucket* bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+    Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
 
     if (bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE) {
         return DS_ERROR_KEY_DNE;
@@ -264,6 +264,27 @@ static DataStructureError HashTable_remove(HashTable* table, const void* key) {
     --table->size;
 
     return DS_OKAY;
+}
+
+static DataStructureError HashTable_clear(HashTable* table) {
+    if (table == NULL) {
+        return DS_ERROR_INVALID_ARG;
+    }
+
+    for (size_t i = 0; i < table->capacity; ++i) {
+        Bucket* bucket = &table->buckets[i];
+        if (bucket->state == BUCKET_OCCUPIED) {
+            bucket->state = BUCKET_EMPTY;
+        }
+    }
+
+    table->size = 0;
+
+    return DS_OKAY;
+}
+
+static bool HashTable_is_empty(const HashTable* table) {
+    return table == NULL || table->size == 0;
 }
 
 #endif
