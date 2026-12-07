@@ -1,0 +1,13 @@
+#ifndef DATA_STRUCTURE_ERROR_H
+#define DATA_STRUCTURE_ERROR_H
+
+typedef enum {
+    DS_OKAY,
+    DS_ERROR_INVALID_ARG,
+    DS_ERROR_OOB,
+    DS_ERROR_KEY_DNE,
+    DS_ERROR_MALLOC_FAIL,
+    DS_ERROR_OVERFLOW
+} DataStructureError;
+
+#endif
