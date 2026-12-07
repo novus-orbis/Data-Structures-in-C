@@ -49,6 +49,8 @@ static DataStructureError Bucket_free(Bucket* bucket) {
 
     free(bucket->key);
     free(bucket->value);
+    bucket->key = NULL;
+    bucket->value = NULL;
     bucket->hash = 0;
     bucket->state = 0;
 
@@ -222,14 +224,13 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
                 return DS_ERROR_INVALID_ARG;
             }
 
-            size_t new_capacity = table->capacity == 0 ? 16 : 2 * table->capacity;
-            DataStructureError error = HashTable_rehash(table, new_capacity);
+            DataStructureError error = HashTable_rehash(table, 2 * table->capacity);
             if (error != DS_OKAY) {
                 return error;
             }
-        }
 
-        bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+            bucket = find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+        }
 
         memcpy(bucket->key, key, table->key_size);
         memcpy(bucket->value, value, table->value_size);
