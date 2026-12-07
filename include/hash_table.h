@@ -33,6 +33,7 @@ static DataStructureError Bucket_init(Bucket* bucket, size_t key_size, size_t va
 
     bucket->value = malloc(value_size);
     if (bucket->value == NULL) {
+        free(bucket->key);
         return DS_ERROR_MALLOC_FAIL;
     }
 
@@ -113,7 +114,7 @@ static Bucket* HashTable_find_bucket(Bucket* buckets, size_t capacity, const voi
     while (true) {
         Bucket* bucket = &buckets[i];
         if (bucket->state == BUCKET_OCCUPIED) {
-            if (equals(key, bucket->key)) {
+            if (hash == bucket->hash && equals(key, bucket->key)) {
                 return bucket;
             }
         } else if (bucket->state == BUCKET_EMPTY) {
@@ -190,8 +191,12 @@ static DataStructureError HashTable_get(const HashTable* table, const void* key,
         return DS_ERROR_INVALID_ARG;
     }
 
+    if (table->capacity == 0) {
+        return DS_ERROR_KEY_DNE;
+    }
+
     uint64_t hash = table->hash(key);
-    Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
+    const Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
 
     if (bucket->state == BUCKET_EMPTY || bucket->state == BUCKET_TOMBSTONE) {
         return DS_ERROR_KEY_DNE;
@@ -221,7 +226,7 @@ static DataStructureError HashTable_set(HashTable* table, const void* key, const
     if (is_new_key) {
         if (table->capacity - table->size <= table->capacity / 4) {
             if (table->capacity > SIZE_MAX / 2) {
-                return DS_ERROR_INVALID_ARG;
+                return DS_ERROR_OVERFLOW;
             }
 
             DataStructureError error = HashTable_rehash(table, 2 * table->capacity);
@@ -253,6 +258,10 @@ static DataStructureError HashTable_remove(HashTable* table, const void* key) {
         return DS_ERROR_INVALID_ARG;
     }
 
+    if (table->capacity == 0) {
+        return DS_ERROR_KEY_DNE;
+    }
+
     uint64_t hash = table->hash(key);
     Bucket* bucket = HashTable_find_bucket(table->buckets, table->capacity, key, hash, table->equals);
 
@@ -272,10 +281,8 @@ static DataStructureError HashTable_clear(HashTable* table) {
     }
 
     for (size_t i = 0; i < table->capacity; ++i) {
-        Bucket* bucket = &table->buckets[i];
-        if (bucket->state == BUCKET_OCCUPIED) {
-            bucket->state = BUCKET_EMPTY;
-        }
+        table->buckets[i].hash = 0;
+        table->buckets[i].state = BUCKET_EMPTY;
     }
 
     table->size = 0;
