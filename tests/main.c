@@ -1,39 +1,57 @@
 #include <stdio.h>
+#include <string.h>
 
-#include "hash_table.h"
+#include "../include/hash_table.h"
 
-uint64_t int_hash(const void* value) {
-    return *(const int*)value;
+uint64_t fnv1a_hash(const void* str) {
+    uint64_t hash = 0xcbf29ce484222325ull;
+
+    const char* bytes = str;
+    while (*bytes != '\0') {
+        hash ^= *bytes;
+        hash *= 0x100000001b3ull;
+        ++bytes;
+    }
+
+    return hash;
 }
 
-bool int_equals(const void* a, const void* b) {
-    return *(const int*)a == *(const int*)b;
+bool str_equals(const void* a, const void* b) {
+    return strcmp(a, b) == 0;
 }
 
 int main() {
     HashTable table;
-    HashTable_init(&table, sizeof(int), sizeof(double), int_hash, int_equals);
+    HashTable_init(&table, sizeof(const char*), sizeof(const char*), fnv1a_hash, str_equals);
 
-    double phi = 1.61803;
-    double e = 2.71828;
-    double pi = 3.14159;
+    const char* keys[] = {
+        "Case",
+        "Forrest",
+        "Mateo",
+        "Joseph",
+        "Darren"
+    };
 
-    int key1 = 5532;
-    HashTable_set(&table, &key1, &phi, NULL);
+    const char* values[] = {
+        "D. Baker",
+        "Waldron",
+        "O. Algo",
+        "J. Bartolozzi",
+        "Watkins Jr."
+    };
 
-    int key2 = 62465;
-    HashTable_set(&table, &key2, &e, NULL);
+    for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
+        HashTable_set(&table, &keys[i], &values[i], NULL);
+    }
 
-    int key3 = 12576;
-    HashTable_set(&table, &key3, &pi, NULL);
+    HashTable_remove(&table, &keys[2]);
 
-    double value = 1.23456;
-    HashTable_set(&table, &key2, &value, NULL);
-
-    double get_result = 0.0;
-    HashTable_get(&table, &key2, &get_result);
-
-    printf("%g\n", get_result);
+    for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
+        char* value;
+        if (HashTable_get(&table, &keys[i], &value) == DS_OKAY) {
+            printf("%s %s\n", keys[i], value);
+        }
+    }
 
     HashTable_free(&table);
 
