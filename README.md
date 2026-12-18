@@ -7,3 +7,65 @@ It implements several common data structures with functions to operate on them, 
 - Linked List
 - Double-Ended Queue (using a growable circular buffer)
 - Hash Table
+
+# Example Code (Hash Table)
+```c
+#include <hash_table.h>
+#include <stdio.h>
+#include <string.h>
+
+uint64_t fnv1a_hash(const void* str) {
+    uint64_t hash = 0xcbf29ce484222325ull;
+
+    const char* bytes = str;
+    while (*bytes != '\0') {
+        hash ^= *bytes;
+        hash *= 0x100000001b3ull;
+        ++bytes;
+    }
+
+    return hash;
+}
+
+bool str_equals(const void* a, const void* b) {
+    return strcmp(a, b) == 0;
+}
+
+int main() {
+    HashTable table;
+    HashTable_init(&table, sizeof(const char*), sizeof(const char*), fnv1a_hash, str_equals);
+
+    const char* keys[] = {
+        "Case",
+        "Forrest",
+        "Mateo",
+        "Joseph",
+        "Darren"
+    };
+
+    const char* values[] = {
+        "D. Baker",
+        "Waldron",
+        "O. Algo",
+        "J. Bartolozzi",
+        "Watkins Jr."
+    };
+
+    for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
+        HashTable_set(&table, &keys[i], &values[i], NULL);
+    }
+
+    HashTable_remove(&table, &keys[2]);
+
+    for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
+        char* value;
+        if (HashTable_get(&table, &keys[i], &value) == DS_OKAY) {
+            printf("%s %s\n", keys[i], value);
+        }
+    }
+
+    HashTable_free(&table);
+
+    return 0;
+}
+```
