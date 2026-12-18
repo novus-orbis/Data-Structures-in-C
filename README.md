@@ -8,7 +8,8 @@ It implements several common data structures with functions to operate on them, 
 - Double-Ended Queue (using a growable circular buffer)
 - Hash Table
 
-# Example Code (Hash Table)
+# Example Code
+### Hash Table Usage
 ```c
 #include <hash_table.h>
 #include <stdio.h>
@@ -75,4 +76,36 @@ Case D. Baker
 Forrest Waldron
 Joseph J. Bartolozzi
 Darren Watkins Jr.
+```
+### Deque Rotation
+```c
+#include "deque.h"
+#include <stdio.h>
+
+int main() {
+    Deque deque;
+    Deque_init(&deque, sizeof(int));
+
+    for (int i = 0; i < 16; ++i) {
+        Deque_push_back(&deque, &i);
+    }
+
+    for (int i = 0; i < deque.size / 2; ++i) {
+        int value;
+        Deque_pop_back(&deque, &value);
+        Deque_push_front(&deque, &value);
+    }
+
+    while (!Deque_is_empty(&deque)) {
+        int value;
+        Deque_pop_front(&deque, &value);
+        printf("%d ", value);
+    }
+
+    return 0;
+}
+```
+### Expected Output
+```
+8 9 10 11 12 13 14 15 0 1 2 3 4 5 6 7
 ```
