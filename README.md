@@ -79,7 +79,7 @@ Darren Watkins Jr.
 ```
 ### Deque Rotation
 ```c
-#include "deque.h"
+#include <deque.h>
 #include <stdio.h>
 
 int main() {
