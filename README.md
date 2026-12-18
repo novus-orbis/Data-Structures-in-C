@@ -69,3 +69,10 @@ int main() {
     return 0;
 }
 ```
+### Expected Output
+```
+Case D. Baker
+Forrest Waldron
+Joseph J. Bartolozzi
+Darren Watkins Jr.
+```
