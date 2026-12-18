@@ -102,6 +102,8 @@ int main() {
         printf("%d ", value);
     }
 
+    Deque_free(&deque);
+
     return 0;
 }
 ```
