@@ -7,6 +7,7 @@ It implements several common data structures with functions to operate on them, 
 - Linked List
 - Double-Ended Queue (using a growable circular buffer)
 - Hash Table
+    - Requires upon initialization function pointers for hashing keys and comparing their equality
 
 # Example Code
 ### Hash Table Usage
