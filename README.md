@@ -4,9 +4,10 @@ It implements several common data structures with functions to operate on them, 
 
 # Implemented Data Structures
 - Dynamic Array
-- Linked List
+- Doubly Linked List
 - Double-Ended Queue (using a growable circular buffer)
 - Hash Table
+    - Uses open addressing with linear probing
     - Requires upon initialization function pointers for hashing keys and comparing their equality
 
 # Example Code
@@ -54,10 +55,20 @@ int main() {
     };
 
     for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
-        HashTable_set(&table, &keys[i], &values[i], NULL);
+        if (HashTable_set(&table, &keys[i], &values[i], NULL) != DS_OKAY) {
+            return 1;
+        }
     }
 
     HashTable_remove(&table, &keys[2]);
+
+    {
+        const char* key = "kies";
+        char* value;
+        if (HashTable_get(&table, &key, &value) == DS_ERROR_KEY_DNE) {
+            printf("'%s' is not a hash table key\n", key);
+        }
+    }
 
     for (int i = 0; i < sizeof(keys) / sizeof(*keys); ++i) {
         char* value;
@@ -73,6 +84,7 @@ int main() {
 ```
 ### Expected Output
 ```
+'kies' is not a hash table key
 Case D. Baker
 Forrest Waldron
 Joseph J. Bartolozzi
@@ -88,7 +100,9 @@ int main() {
     Deque_init(&deque, sizeof(int));
 
     for (int i = 0; i < 16; ++i) {
-        Deque_push_back(&deque, &i);
+        if (Deque_push_back(&deque, &i) != DS_OKAY) {
+            return 1;
+        }
     }
 
     for (int i = 0; i < deque.size / 2; ++i) {
