@@ -4,11 +4,26 @@ It implements several common data structures with functions to operate on them, 
 
 # Implemented Data Structures
 - Dynamic Array
+    - Growable contiguous array
 - Doubly Linked List
-- Double-Ended Queue (using a growable circular buffer)
+    - Typical linked list implementation
+- Double-Ended Queue
+    - Contiguous storage since it uses a circular buffer
+    - Grows as needed
 - Hash Table
     - Uses open addressing with linear probing
     - Requires upon initialization function pointers for hashing keys and comparing their equality
+
+# Error Codes and Error Handling
+The library features an enum called `DataStructureError`. The enum has constants that represent error codes with different meanings. Most library functions return error codes, and those return values can be tested against `DS_OKAY` to determine of a function succeeded.
+| Enum Constant / Error Code | Meaning |
+| :--- | :--- |
+| `DS_OKAY` | Indicates that no error occurred. |
+| `DS_ERROR_INVALID_ARG` | Indicates that an argument passed to a function was invalid (e.g. null pointers or zero element size). |
+| `DS_ERROR_OOB` | OOB stands for "out of bounds". Returned when an operation that takes an index receives one that is too large or when attempting to pop a value from an empty container |
+| `DS_ERROR_KEY_DNE` | DNE stands for "does not exist". Returned when attempting to get or remove from a hash table with a key that is not present. |
+| `DS_ERROR_MALLOC_FAIL` | Should rarely occur. Returned when a function that allocates memory fails to do so, such as a reserve function. |
+| `DS_ERROR_OVERFLOW` | Should rarely occur. Returned when the size or size in bytes of a requested allocation exceeds SIZE_MAX (i.e. the max value of size_t). |
 
 # Example Code
 ### Hash Table Usage
